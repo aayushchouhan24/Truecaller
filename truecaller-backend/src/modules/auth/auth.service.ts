@@ -66,6 +66,11 @@ export class AuthService {
   async firebaseLogin(dto: FirebaseLoginDto) {
     const { firebaseToken, name } = dto;
 
+    // Web build without Firebase: it sends "unverified:<phone>". Only honoured when the deployment opts in.
+    if (process.env.ALLOW_UNVERIFIED_LOGIN === 'true' && firebaseToken.startsWith('unverified:')) {
+      return this.login({ phoneNumber: firebaseToken.slice('unverified:'.length), name });
+    }
+
     let decodedToken: admin.auth.DecodedIdToken;
     try {
       decodedToken = await this.firebaseAdmin.auth().verifyIdToken(firebaseToken);
